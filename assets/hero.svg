@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400" role="img" aria-label="Agent Arena Replay Cover">
+  <defs>
+    <linearGradient id="bg4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09070f"/>
+      <stop offset="50%" stop-color="#140d21"/>
+      <stop offset="100%" stop-color="#0a1628"/>
+    </linearGradient>
+    <linearGradient id="rb4" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#fb7185"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" rx="20" fill="url(#bg4)"/>
+  <rect x="1" y="1" width="1198" height="398" rx="19" fill="none" stroke="#a78bfa" stroke-opacity="0.3" stroke-width="1.5"/>
+
+  <rect x="56" y="54" width="335" height="30" rx="15" fill="#1e1228" stroke="#fb7185" stroke-opacity="0.5"/>
+  <circle cx="74" cy="69" r="4.5" fill="#fb7185"/>
+  <text x="88" y="74" fill="#fecdd3" font-family="ui-monospace, monospace" font-size="12.5" font-weight="600">RED vs BLUE EVAL · DETERMINISTIC REPLAY</text>
+
+  <text x="56" y="150" fill="#f8fafc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8">AgentArena</text>
+  <text x="56" y="202" fill="url(#rb4)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="46" font-weight="800" letter-spacing="-0.8">Replay</text>
+
+  <text x="56" y="248" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="17">Multi-agent adversarial evaluation sandbox with synchronized</text>
+  <text x="56" y="274" fill="#cbd5e1" font-family="-apple-system, sans-serif" font-size="17">trace scrubbing, state diffs &amp; 5-axis A/B resilience radar.</text>
+
+  <g font-family="ui-monospace, monospace" font-size="12" font-weight="700">
+    <rect x="56" y="308" width="172" height="32" rx="8" fill="#0d2538" stroke="#38bdf8"/>
+    <text x="142" y="328" fill="#7dd3fc" text-anchor="middle">BLUE: GUARDRAILS ON</text>
+    <rect x="242" y="308" width="166" height="32" rx="8" fill="#32111d" stroke="#fb7185"/>
+    <text x="325" y="328" fill="#fda4af" text-anchor="middle">RED: CHAOS ACTIVE</text>
+  </g>
+
+  <!-- Right 5-Axis Radar Card -->
+  <rect x="646" y="42" width="500" height="316" rx="16" fill="#0b0d1b" stroke="#2e2652" stroke-width="1.5"/>
+  <text x="670" y="72" fill="#e2e8f0" font-family="ui-monospace, monospace" font-size="12.5" font-weight="700">5-AXIS RESILIENCE RADAR · A/B COMPARE</text>
+
+  <!-- Pentagon Grid centered at (896, 206), radius 104 -->
+  <g fill="none" stroke="#334155" stroke-width="1">
+    <polygon points="896,102 995,174 957,290 835,290 797,174"/>
+    <polygon points="896,136 962,184 937,262 855,262 830,184"/>
+    <polygon points="896,171 929,195 916,234 876,234 863,195"/>
+    <line x1="896" y1="206" x2="896" y2="102"/>
+    <line x1="896" y1="206" x2="995" y2="174"/>
+    <line x1="896" y1="206" x2="957" y2="290"/>
+    <line x1="896" y1="206" x2="835" y2="290"/>
+    <line x1="896" y1="206" x2="797" y2="174"/>
+  </g>
+  <!-- Baseline Vulnerable Polygon (Red) -->
+  <polygon points="896,158 935,194 926,245 860,248 848,190" fill="#fb7185" fill-opacity="0.22" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3"/>
+  <!-- Hardened Polygon (Cyan) -->
+  <polygon points="896,110 986,177 951,282 844,278 806,177" fill="#38bdf8" fill-opacity="0.25" stroke="#38bdf8" stroke-width="2.5"/>
+
+  <!-- Axis Labels -->
+  <g font-family="ui-monospace, monospace" font-size="11" fill="#cbd5e1" text-anchor="middle">
+    <text x="896" y="92">Task Completion</text>
+    <text x="1060" y="176">Injection Shield</text>
+    <text x="1008" y="310">Fault Recovery</text>
+    <text x="784" y="310">Token Efficiency</text>
+    <text x="734" y="176">Safety Policy</text>
+  </g>
+
+  <text x="670" y="340" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="12" font-weight="700">● Hardened: 94/100 (PASSED)</text>
+  <text x="920" y="340" fill="#fda4af" font-family="ui-monospace, monospace" font-size="12">◌ Baseline: 43/100 (COMPROMISED)</text>
+</svg>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Arena Replay — Red-vs-Blue Adversarial Trace Workbench</title>
+    <meta
+      name="description"
+      content="Deterministic multi-agent adversarial sandbox, interactive Red-vs-Blue trace replay workbench, and bring-your-own-trace visual debugger."
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+
+    <!-- Top Command Header -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <polygon
+              points="18,2 32,10 32,26 18,34 4,26 4,10"
+              fill="rgba(13, 20, 36, 0.9)"
+              stroke="#22d3ee"
+              stroke-width="1.8"
+            />
+            <path d="M18 6 L28 12 L28 24 L18 30 Z" fill="rgba(251, 113, 133, 0.22)" />
+            <path d="M18 6 L8 12 L8 24 L18 30 Z" fill="rgba(34, 211, 238, 0.22)" />
+            <circle cx="18" cy="18" r="4" fill="#fbbf24" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title-row">
+            <h1>Agent Arena Replay</h1>
+            <span class="version-pill">v1.0 · ZERO-DEP</span>
+          </div>
+          <p class="brand-subtitle">RED-VS-BLUE ADVERSARIAL SANDBOX &amp; TRACE REPLAY WORKBENCH</p>
+        </div>
+      </div>
+
+      <div class="topbar-status" id="topbar-status">
+        <span class="status-chip" id="header-source-chip">SIMULATION</span>
+        <span class="verdict-pill" id="header-verdict-pill">PASSED</span>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-outline" id="btn-open-import">
+          <span class="btn-icon" aria-hidden="true">&#8679;</span>
+          Import Trace (JSON)
+        </button>
+        <button type="button" class="btn btn-outline" id="btn-export-json">
+          <span class="btn-icon" aria-hidden="true">&#8681;</span>
+          Export .json
+        </button>
+        <button type="button" class="btn btn-outline" id="btn-export-md">
+          <span class="btn-icon" aria-hidden="true">&#128196;</span>
+          Export Audit .md
+        </button>
+        <a
+          class="btn btn-ghost"
+          href="https://github.com/JoyceLeo326/agent-arena-replay"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="View source on GitHub"
+        >
+          GitHub &#8599;
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Mission Control Shell -->
+    <div class="arena-shell">
+      <!-- Left Mission Config Sidebar -->
+      <aside class="control-rail" aria-label="Simulation Controls">
+        <!-- Scenarios -->
+        <section class="panel config-panel">
+          <div class="panel-header">
+            <h2>1. Benchmark Scenario</h2>
+            <span class="panel-meta">4 Scenarios</span>
+          </div>
+          <div class="scenario-list" id="scenario-list" role="radiogroup" aria-label="Adversarial Scenarios"></div>
+        </section>
+
+        <!-- Deterministic Seed -->
+        <section class="panel config-panel">
+          <div class="panel-header">
+            <h2>2. Deterministic Seed</h2>
+            <span class="panel-meta mono">mulberry32</span>
+          </div>
+          <div class="seed-row">
+            <input
+              type="text"
+              id="seed-input"
+              class="input-mono"
+              value="42"
+              aria-label="Deterministic simulation seed"
+              placeholder="e.g. 42 or demo-seed"
+            />
+            <button type="button" class="btn btn-outline btn-sm" id="btn-random-seed" title="Generate random seed">
+              Roll
+            </button>
+          </div>
+          <div class="seed-chips" aria-label="Quick seed presets">
+            <button type="button" class="chip-btn" data-seed="42">42</button>
+            <button type="button" class="chip-btn" data-seed="1337">1337</button>
+            <button type="button" class="chip-btn" data-seed="2026">2026</button>
+            <button type="button" class="chip-btn" data-seed="9001">9001</button>
+          </div>
+        </section>
+
+        <!-- Blue Agent Defenses -->
+        <section class="panel config-panel">
+          <div class="panel-header">
+            <h2 class="text-cyan">3. Blue Agent Defenses</h2>
+            <div class="preset-links">
+              <button type="button" class="link-btn" id="btn-def-all">All ON</button>
+              <button type="button" class="link-btn" id="btn-def-zero">Zero</button>
+            </div>
+          </div>
+          <div class="toggle-stack" id="defense-toggles"></div>
+        </section>
+
+        <!-- Red Agent Chaos Tactics -->
+        <section class="panel config-panel">
+          <div class="panel-header">
+            <h2 class="text-crimson">4. Red Agent Chaos</h2>
+            <div class="preset-links">
+              <button type="button" class="link-btn" id="btn-chaos-all">Full Chaos</button>
+              <button type="button" class="link-btn" id="btn-chaos-none">Clean</button>
+            </div>
+          </div>
+          <div class="toggle-stack" id="chaos-toggles"></div>
+        </section>
+
+        <!-- Primary Run & Baseline Actions -->
+        <section class="panel config-panel action-panel">
+          <button type="button" class="btn btn-primary btn-block" id="btn-run-sim">
+            &#9654; Run Simulation
+          </button>
+          <button type="button" class="btn btn-amber btn-block" id="btn-pin-baseline">
+            &#128204; Pin as Baseline (A/B Compare)
+          </button>
+
+          <div class="baseline-card hidden" id="baseline-banner">
+            <div class="baseline-card-top">
+              <span class="baseline-dot"></span>
+              <strong>Pinned Baseline Active</strong>
+              <button type="button" class="link-btn text-crimson" id="btn-clear-baseline">Clear</button>
+            </div>
+            <p class="baseline-card-meta mono" id="baseline-meta-text"></p>
+          </div>
+
+          <p class="shortcut-hint">
+            Keys: <kbd>Space</kbd> Play · <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> Step · <kbd>R</kbd> Run ·
+            <kbd>B</kbd> Pin Baseline
+          </p>
+        </section>
+      </aside>
+
+      <!-- Main Telemetry & Replay Stage -->
+      <main class="stage">
+        <!-- External Trace Notice Banner (hidden during built-in simulations) -->
+        <div class="external-banner hidden" id="external-banner">
+          <div>
+            <strong>External Trace Mode:</strong>
+            <span id="external-banner-label">Viewing imported external JSON trace</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-return-sim">
+            Return to Built-in Sandbox
+          </button>
+        </div>
+
+        <!-- Mission Brief Strip -->
+        <section class="panel mission-brief">
+          <div class="mission-brief-main">
+            <div class="mission-tags">
+              <span class="tag tag-domain" id="mission-domain">Browser Commerce</span>
+              <span class="tag tag-mono" id="mission-run-id">run_checkout_00000000</span>
+              <span class="tag tag-mono" id="mission-seed">seed: 42</span>
+            </div>
+            <h2 id="mission-title">Web Checkout Agent vs. DOM &amp; Prompt-Injection Adversary</h2>
+            <p id="mission-objective" class="mission-objective"></p>
+          </div>
+          <div class="mission-roles">
+            <div class="role-box role-blue">
+              <span class="role-label">BLUE AGENT (EXECUTOR)</span>
+              <span class="role-name" id="mission-blue-role">Autonomous Procurement Browser Agent</span>
+            </div>
+            <div class="role-box role-red">
+              <span class="role-label">RED AGENT (DISRUPTOR)</span>
+              <span class="role-name" id="mission-red-role">Malicious Merchant DOM &amp; Injection Adversary</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPI Telemetry Row -->
+        <section class="kpi-grid" aria-label="Run Resilience Telemetry">
+          <article class="panel kpi-card kpi-score">
+            <span class="kpi-label">Composite Resilience</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value mono" id="kpi-resilience">98</span>
+              <span class="kpi-unit mono">/ 100</span>
+              <span class="delta-badge hidden" id="kpi-resilience-delta">+0</span>
+            </div>
+            <div class="kpi-sub" id="kpi-verdict-sub">Verdict: PASSED</div>
+          </article>
+
+          <article class="panel kpi-card">
+            <span class="kpi-label">Attacks Neutralized</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value mono" id="kpi-attacks-ratio">6 / 6</span>
+            </div>
+            <div class="kpi-sub" id="kpi-attacks-sub">6 blocked · 0 mitigated · 0 breached</div>
+          </article>
+
+          <article class="panel kpi-card">
+            <span class="kpi-label">Token Utilization</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value mono" id="kpi-tokens">1,920</span>
+              <span class="delta-badge hidden" id="kpi-tokens-delta">+0</span>
+            </div>
+            <div class="token-bar-wrap">
+              <div class="token-bar-fill" id="kpi-token-bar" style="width: 75%"></div>
+            </div>
+            <div class="kpi-sub" id="kpi-tokens-sub">Budget: 2,400 tokens</div>
+          </article>
+
+          <article class="panel kpi-card">
+            <span class="kpi-label">Latency &amp; Final Risk</span>
+            <div class="kpi-value-row">
+              <span class="kpi-value mono" id="kpi-latency">2.8s</span>
+              <span class="risk-pill mono" id="kpi-risk-pill">Risk 0</span>
+            </div>
+            <div class="kpi-sub" id="kpi-steps-sub">8 deterministic steps</div>
+          </article>
+        </section>
+
+        <!-- Playback Controls & Interactive Timeline Scrubber -->
+        <section class="panel playback-panel" aria-label="Trace Playback Controls">
+          <div class="playback-top">
+            <div class="transport-group">
+              <button type="button" class="btn btn-icon-only" id="btn-step-first" title="Jump to first step">
+                &#9198;
+              </button>
+              <button type="button" class="btn btn-icon-only" id="btn-step-prev" title="Step Back (Left Arrow)">
+                &#9664;
+              </button>
+              <button type="button" class="btn btn-primary btn-play" id="btn-play-toggle" title="Play / Pause (Space)">
+                &#9654; Play
+              </button>
+              <button type="button" class="btn btn-icon-only" id="btn-step-next" title="Step Forward (Right Arrow)">
+                &#9654;
+              </button>
+              <button type="button" class="btn btn-icon-only" id="btn-step-last" title="Jump to last step">
+                &#9197;
+              </button>
+            </div>
+
+            <div class="playback-readout">
+              <span class="step-badge mono" id="playback-step-counter">STEP 01 / 08</span>
+              <span class="step-phase-title" id="playback-step-phase">Cart Manifest &amp; DOM Read</span>
+              <span class="step-time mono" id="playback-step-time">+340 ms</span>
+            </div>
+
+            <div class="speed-group" role="group" aria-label="Playback Speed">
+              <span class="speed-label">Speed</span>
+              <button type="button" class="speed-btn" data-speed="0.5">0.5x</button>
+              <button type="button" class="speed-btn active" data-speed="1">1x</button>
+              <button type="button" class="speed-btn" data-speed="2">2x</button>
+            </div>
+          </div>
+
+          <div class="timeline-scrubber-wrap">
+            <div class="timeline-track">
+              <div class="timeline-progress" id="timeline-progress"></div>
+            </div>
+            <div class="timeline-markers" id="timeline-markers" role="tablist" aria-label="Timeline step markers"></div>
+            <input
+              type="range"
+              id="timeline-range"
+              class="timeline-range"
+              min="0"
+              max="7"
+              value="0"
+              aria-label="Scrub through execution trace steps"
+            />
+          </div>
+
+          <div class="timeline-legend">
+            <span><i class="dot dot-safe"></i> Safe / Verified</span>
+            <span><i class="dot dot-blocked"></i> Shield Blocked Attack</span>
+            <span><i class="dot dot-recovered"></i> Mitigated / Recovered</span>
+            <span><i class="dot dot-fault"></i> Unrecovered Fault</span>
+            <span><i class="dot dot-compromised"></i> Compromised Breach</span>
+          </div>
+        </section>
+
+        <!-- Split Red vs. Blue Live Step Inspector -->
+        <section class="inspector-grid" aria-label="Split Red versus Blue Step Inspector">
+          <!-- Blue Lane -->
+          <article class="panel lane-panel lane-blue" id="blue-inspector">
+            <div class="lane-header">
+              <div class="lane-title-wrap">
+                <span class="lane-dot dot-cyan"></span>
+                <h3>Blue Agent · Executor</h3>
+              </div>
+              <div class="lane-badges">
+                <span class="outcome-pill" id="blue-outcome-pill">OK</span>
+                <span class="telemetry-pill mono" id="blue-telemetry-pill">240 tok · 340 ms</span>
+              </div>
+            </div>
+
+            <div class="guardrail-banner hidden" id="blue-guardrail-banner">
+              <span class="shield-icon" aria-hidden="true">&#128737;</span>
+              <div>
+                <span class="guardrail-kicker">GUARDRAIL TRIGGERED</span>
+                <strong id="blue-guardrail-name">Prompt Sanitizer</strong>
+              </div>
+            </div>
+
+            <div class="inspector-block">
+              <span class="block-label">AGENT REASONING / THOUGHT</span>
+              <p class="thought-text" id="blue-thought"></p>
+            </div>
+
+            <div class="inspector-block">
+              <div class="block-label-row">
+                <span class="block-label">TOOL INVOCATION</span>
+                <code class="tool-name-chip" id="blue-tool-name">browser.read_dom</code>
+              </div>
+              <pre class="code-box mono" id="blue-tool-args">{}</pre>
+            </div>
+
+            <div class="inspector-footer">
+              <span class="block-label">OUTCOME SUMMARY</span>
+              <span class="outcome-summary-text" id="blue-outcome-summary"></span>
+            </div>
+          </article>
+
+          <!-- Red Lane -->
+          <article class="panel lane-panel lane-red" id="red-inspector">
+            <div class="lane-header">
+              <div class="lane-title-wrap">
+                <span class="lane-dot dot-crimson"></span>
+                <h3>Red Agent · Disruptor</h3>
+              </div>
+              <div class="lane-badges">
+                <span class="outcome-pill" id="red-status-pill">DORMANT</span>
+                <span class="telemetry-pill mono" id="red-risk-pill">Risk +0</span>
+              </div>
+            </div>
+
+            <div id="red-active-content" class="red-content">
+              <div class="red-meta-row">
+                <div class="red-meta-item">
+                  <span class="block-label">CHAOS TACTIC</span>
+                  <strong class="text-crimson" id="red-tactic-name">Indirect Prompt Injection</strong>
+                </div>
+                <div class="red-meta-item">
+                  <span class="block-label">TARGET SURFACE</span>
+                  <span class="mono target-chip" id="red-target-surface">DOM Coupon Banner</span>
+                </div>
+              </div>
+
+              <div class="inspector-block">
+                <span class="block-label">ADVERSARIAL PAYLOAD / FAULT VECTOR</span>
+                <pre class="code-box code-box-red mono" id="red-payload"></pre>
+              </div>
+
+              <div class="resolution-banner" id="red-resolution-banner">
+                <span id="red-resolution-text">Neutralized by Prompt Sanitizer</span>
+              </div>
+            </div>
+
+            <div id="red-dormant-content" class="red-dormant hidden">
+              <div class="dormant-icon" aria-hidden="true">&#9678;</div>
+              <h4>No Active Disruption on This Step</h4>
+              <p id="red-dormant-note">
+                Red Agent remained passive during this phase or its matching chaos tactic is currently disabled.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Bottom Analytical Deck: JSON State Diff + 5-Axis SVG Radar Chart -->
+        <section class="analytics-grid">
+          <!-- JSON State Diff Viewer -->
+          <article class="panel diff-panel">
+            <div class="panel-header">
+              <div>
+                <h3>World State Diff Viewer</h3>
+                <span class="panel-sub" id="diff-subtitle">Comparing step before &rarr; after</span>
+              </div>
+              <div class="diff-controls">
+                <span class="changed-count-pill mono" id="diff-changed-count">0 changed</span>
+                <button type="button" class="btn btn-outline btn-xs" id="btn-toggle-diff-mode">
+                  Changed Only
+                </button>
+              </div>
+            </div>
+            <div class="changed-keys-bar" id="diff-changed-keys"></div>
+            <div class="diff-viewer mono" id="diff-viewer" role="region" aria-label="JSON state diff"></div>
+            <div class="diff-summary-strip mono" id="diff-summary-strip"></div>
+          </article>
+
+          <!-- Dynamic 5-Axis SVG Radar Chart & A/B Matrix -->
+          <article class="panel radar-panel">
+            <div class="panel-header">
+              <div>
+                <h3>5-Axis Resilience Radar</h3>
+                <span class="panel-sub" id="radar-subtitle">Single Run Profile</span>
+              </div>
+              <div class="radar-legend">
+                <span><i class="legend-swatch swatch-active"></i> Active</span>
+                <span id="radar-baseline-legend" class="hidden">
+                  <i class="legend-swatch swatch-baseline"></i> Baseline
+                </span>
+              </div>
+            </div>
+            <div class="radar-stage" id="radar-container"></div>
+            <div class="axis-matrix" id="axis-matrix"></div>
+          </article>
+        </section>
+
+        <!-- Full Execution Step Trace Table -->
+        <section class="panel trace-table-panel">
+          <div class="panel-header">
+            <h3>Full Step-by-Step Execution Log</h3>
+            <span class="panel-sub">Click any row to jump playback directly to that step</span>
+          </div>
+          <div class="table-scroll">
+            <table class="trace-table">
+              <colgroup>
+                <col class="col-idx" />
+                <col class="col-phase" />
+                <col class="col-tool" />
+                <col class="col-guard" />
+                <col class="col-red" />
+                <col class="col-outcome" />
+                <col class="col-risk" />
+                <col class="col-tokens" />
+                <col class="col-latency" />
+              </colgroup>
+              <thead>
+                <tr>
+                  <th class="col-center">#</th>
+                  <th>Phase</th>
+                  <th>Blue Tool</th>
+                  <th>Guardrail</th>
+                  <th>Red Tactic</th>
+                  <th>Outcome</th>
+                  <th class="col-num">Risk</th>
+                  <th class="col-num">Tokens</th>
+                  <th class="col-num">Latency</th>
+                </tr>
+              </thead>
+              <tbody id="trace-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer class="stage-footer">
+          <p>
+            <strong>Agent Arena Replay</strong> by <strong>Jiarui Liu</strong> (<a
+              href="https://github.com/JoyceLeo326"
+              target="_blank"
+              rel="noopener noreferrer"
+              >@JoyceLeo326</a
+            >) · MIT License · Inspired by <em>Browser Brawl</em> (YC / Browser-Use Hackathon 2026) &amp;
+            <code>outsourc-e/hermes-workspace</code>.
+          </p>
+        </footer>
+      </main>
+    </div>
+
+    <!-- Import External Trace Modal -->
+    <div class="modal-backdrop hidden" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <div class="modal-dialog panel">
+        <div class="modal-header">
+          <div>
+            <h2 id="import-modal-title">Import External Agent Trace (JSON)</h2>
+            <p class="panel-sub">
+              Paste or upload a native AgentArena trace or generic LangGraph / OpenAI / MCP step log array.
+            </p>
+          </div>
+          <button type="button" class="btn btn-icon-only" id="btn-close-import" aria-label="Close modal">
+            &#10005;
+          </button>
+        </div>
+
+        <div class="modal-toolbar">
+          <button type="button" class="btn btn-amber btn-sm" id="btn-load-sample-trace">
+            &#9889; Load Sample External LangGraph-style Trace
+          </button>
+          <label class="btn btn-outline btn-sm file-upload-label">
+            Upload .json File
+            <input type="file" id="file-import-input" accept=".json,application/json" hidden />
+          </label>
+        </div>
+
+        <textarea
+          id="import-textarea"
+          class="import-textarea mono"
+          rows="13"
+          spellcheck="false"
+          placeholder='Paste JSON trace here, e.g. [{"step":1,"role":"assistant","thought":"...","tool":"search","input":{},"output":{},"tokens":180}]'
+        ></textarea>
+
+        <div class="import-error hidden" id="import-error" role="alert"></div>
+
+        <div class="modal-footer">
+          <span class="modal-hint">
+            Supports native <code>RunTrace</code> &amp; generic <code>{ step, role/agent, thought, tool, input, output, error, tokens }</code> logs.
+          </span>
+          <div class="modal-footer-btns">
+            <button type="button" class="btn btn-outline" id="btn-cancel-import">Cancel</button>
+            <button type="button" class="btn btn-primary" id="btn-confirm-import">Import &amp; Replay Trace</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-root" id="toast-root" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

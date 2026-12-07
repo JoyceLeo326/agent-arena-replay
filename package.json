@@ -1,0 +1,37 @@
+{
+  "name": "agent-arena-replay",
+  "version": "1.0.0",
+  "description": "Deterministic Red-vs-Blue adversarial agent sandbox, interactive trace replay workbench, and bring-your-own-trace visual debugger.",
+  "type": "module",
+  "main": "src/simulator.js",
+  "exports": {
+    ".": "./src/simulator.js",
+    "./scenarios": "./src/scenarios.js",
+    "./radar": "./src/radar.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "test:verbose": "node --test --test-reporter=spec"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "ai-agents",
+    "adversarial-testing",
+    "prompt-injection",
+    "trace-replay",
+    "agent-evaluation",
+    "red-teaming",
+    "observability",
+    "langgraph",
+    "mcp"
+  ],
+  "author": "Jiarui Liu <jrleo326@gmail.com> (https://github.com/JoyceLeo326)",
+  "license": "MIT",
+  "homepage": "https://joyceleo326.github.io/agent-arena-replay/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoyceLeo326/agent-arena-replay.git"
+  }
+}

@@ -205,9 +205,9 @@ agent-arena-replay/
 
 ## Inspiration & Attribution
 
-`agent-arena-replay` was independently designed and built as a deterministic multi-agent adversarial sandbox, trace replay workbench, and bring-your-own-trace visual debugger, inspired by two remarkable open-source and hackathon efforts:
+`agent-arena-replay` was independently designed and built as a deterministic multi-agent adversarial sandbox, trace replay workbench, and bring-your-own-trace visual debugger, inspired by two remarkable open-source and community agent projects:
 
-- **Browser Brawl** (*Y Combinator / Browser-Use Web Agents Hackathon 2026 Grand Prize Winner*) — for pioneering the adversarial **executor-vs-disruptor** evaluation framing where an attacker actively mutates environments and injects traps against an autonomous web agent.
+- **Browser Brawl** — for pioneering the adversarial **executor-vs-disruptor** evaluation framing where an attacker actively mutates environments and injects traps against an autonomous web agent.
 - **`outsourc-e/hermes-workspace`** — for inspiring clean, engineer-first **agent trace, state, and skills inspection** ergonomics for debugging multi-step agent runs.
 
 ---

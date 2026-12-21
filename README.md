@@ -4,6 +4,7 @@
 
 # Agent Arena Replay
 
+[![CI](https://github.com/JoyceLeo326/agent-arena-replay/actions/workflows/ci.yml/badge.svg)](https://github.com/JoyceLeo326/agent-arena-replay/actions/workflows/ci.yml)
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-22d3ee?style=flat-square&logo=github)](https://joyceleo326.github.io/agent-arena-replay/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-34d399?style=flat-square)](./LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero-fbbf24?style=flat-square)](./package.json)
